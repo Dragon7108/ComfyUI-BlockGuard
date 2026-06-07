@@ -1,0 +1,17 @@
+[project]
+name = "comfyui-blockguard"
+description = "Abort sampling early when a model renders a flat 'blocked by safety filter' placeholder (e.g. Ideogram4), to stop wasting compute on refused generations."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Dragon7108/ComfyUI-BlockGuard"
+
+[tool.comfy]
+# PublisherId comes from your account at https://registry.comfy.org — fill it in before
+# publishing to the Comfy registry. (Not needed for plain GitHub / Manager-git-URL installs.)
+PublisherId = ""
+DisplayName = "ComfyUI-BlockGuard"
+Icon = ""

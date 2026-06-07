@@ -26,12 +26,13 @@ prompt).
 
 Insert as:  model -> BlockGuard -> KSampler.
 
-CALIBRATION: start in "calibrate (log only)" mode — it only PRINTS the measured
-std each check, never aborts. Run a few normal gens and one blocked gen, read
-the console ("[block-guard] calibrate: step=.. std=.."), then set std_threshold
-between the two populations (blocked logs a small std; real images log a larger
-one) and switch to "active (abort)". Defaults are tuned for Ideogram4; other
-models with the same trick just need a one-time calibrate pass.
+DEFAULT is "active (abort)" with thresholds tuned for Ideogram4 — wire it up and
+go, no setup. TUNING (only for a DIFFERENT model, or if the defaults misbehave):
+switch to "calibrate (log only)" mode — it only PRINTS the measured std each check,
+never aborts. Run a few normal gens and one blocked gen, read the console
+("[block-guard] calibrate: step=.. std=.."), set std_threshold between the two
+populations (blocked logs a small std; real images log a larger one), then switch
+back to "active (abort)".
 
 Detection is in LATENT space on purpose: it's format-agnostic (no rgb-decode or
 latent packing to handle), so it runs unchanged on any model — only the
@@ -47,7 +48,10 @@ class BlockGuard:
         return {
             "required": {
                 "model": ("MODEL",),
-                "mode": (["calibrate (log only)", "active (abort)"],),
+                "mode": (["active (abort)", "calibrate (log only)"], {"tooltip":
+                    "active = abort when the flat 'blocked' output appears (DEFAULT; the thresholds below "
+                    "are tuned for Ideogram4). calibrate = only LOG the std each step, never aborts — use it "
+                    "to find the threshold for a different model."}),
                 "std_threshold": ("FLOAT", {"default": 0.75, "min": 0.0, "max": 5.0, "step": 0.005,
                     "tooltip": "Abort when the x0 latent's spatial std falls BELOW this (= flat image). "
                                "In 'calibrate' the blocked output logs a small std and real images log a "

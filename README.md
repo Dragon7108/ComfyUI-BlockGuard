@@ -29,9 +29,13 @@ Insert between your model and the sampler:
 Load Model → Block Guard → KSampler
 ```
 
-Then **calibrate once** for your model:
+**For Ideogram4, that's it — just wire it up.** It defaults to **`active (abort)`** with thresholds already tuned for Ideogram4 (`std_threshold=0.75`, `check_after_step=3`, `consecutive=3`), so the moment a generation collapses to the grey "blocked by safety filter" output, Block Guard cancels it within a few steps and the queue rolls on to your next prompt. No training, no setup. When it fires you'll see `[block-guard] FLAT latent at step N … interrupting` in the console.
 
-1. Set **mode** = `calibrate (log only)` — it only prints the measured std each step, never aborts.
+### Tuning — only for *other* models, or if the defaults misbehave
+
+The threshold is model-specific (it depends on the latent scale, which varies by model). For a model *other* than Ideogram4 that has the same flat-placeholder refusal, do a one-time calibrate pass:
+
+1. Set **mode** = `calibrate (log only)` — it logs the measured std each step and never aborts.
 2. Run a few normal generations and one you know gets blocked. Watch the console:
    ```
    [block-guard] calibrate: step=4 std=0.7340 (threshold 0.750)
@@ -39,13 +43,11 @@ Then **calibrate once** for your model:
 3. You'll see two populations — real images log a higher std, the blocked output a lower one. Set **`std_threshold`** between them.
 4. Switch **mode** = `active (abort)`.
 
-The defaults (`std_threshold=0.75`, `check_after_step=3`, `consecutive=3`) are tuned for **Ideogram4**. Other models with the same flat-placeholder behavior just need a one-time calibrate pass.
-
 ## Settings
 
 | Input | Default | What it does |
 |---|---|---|
-| `mode` | calibrate | `calibrate` logs std values (no abort); `active` aborts when flat. |
+| `mode` | **active** | `active` aborts when the flat block appears (default); `calibrate` only logs std values, for tuning on other models. |
 | `std_threshold` | 0.75 | Abort when the latent's spatial std drops below this. Tuned for Ideogram4. |
 | `check_after_step` | 3 | Skip the first N steps (x0 is rough early). Lower for short/turbo step counts. |
 | `check_every` | 1 | Check every N steps after warmup. |
